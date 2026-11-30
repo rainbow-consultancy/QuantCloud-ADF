@@ -25,7 +25,7 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/PL_EVENT_BASED_COPY_ACTIVITY')]",
+			"name": "[concat(parameters('factoryName'), '/PL_SIMPLE_MOVE_TASK')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -77,42 +77,61 @@
 						},
 						"inputs": [
 							{
-								"referenceName": "DS_SOURCE_EVENT_CSV",
+								"referenceName": "DS_SOURCE_CSV",
 								"type": "DatasetReference",
-								"parameters": {
-									"FileName": {
-										"value": "@pipeline().parameters.PP_FILE_NAME",
-										"type": "Expression"
-									}
-								}
+								"parameters": {}
 							}
 						],
 						"outputs": [
 							{
-								"referenceName": "DS_TARGET_EVENT_CSV",
+								"referenceName": "DS_TARGET_CSV",
 								"type": "DatasetReference",
-								"parameters": {
-									"FileName": {
-										"value": "@pipeline().parameters.PP_FILE_NAME",
-										"type": "Expression"
-									}
-								}
+								"parameters": {}
 							}
 						]
+					},
+					{
+						"name": "DeleteSourceCsvFile",
+						"type": "Delete",
+						"dependsOn": [
+							{
+								"activity": "CopyCsvFile",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "DS_SOURCE_CSV",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"enableLogging": false,
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							}
+						}
 					}
 				],
 				"policy": {
 					"elapsedTimeMetric": {}
 				},
-				"parameters": {
-					"PP_FILE_NAME": {
-						"type": "string"
-					}
-				},
 				"folder": {
-					"name": "Day6"
+					"name": "Day1"
 				},
-				"annotations": []
+				"annotations": [],
+				"lastPublishTime": "2026-11-18T04:11:06Z"
 			},
 			"dependsOn": []
 		},
@@ -183,9 +202,7 @@
 					]
 				}
 			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/PL_EVENT_BASED_COPY_ACTIVITY')]"
-			]
+			"dependsOn": []
 		}
 	]
 }
