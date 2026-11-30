@@ -11,6 +11,9 @@
 		"LS_AZURE_SQL_DATABASE_password": {
 			"value": ""
 		},
+		"LS_DATA_LAKE_connectionString": {
+			"value": ""
+		},
 		"LS_AZURE_SQL_DATABASE_properties_typeProperties_server": {
 			"value": "qctserver.database.windows.net"
 		},
@@ -22,6 +25,12 @@
 		},
 		"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
 			"value": "products-10000.csv"
+		},
+		"TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME": {
+			"value": "@triggerBody().fileName"
+		},
+		"TR_EVENT_BASED_properties_typeProperties_scope": {
+			"value": "/subscriptions/a8c62c57-2636-40f5-a753-24c196a04e1f/resourceGroups/rg_quant_cloud/providers/Microsoft.Storage/storageAccounts/qctstorageadls"
 		},
 		"containerUri": {
 			"value": ""

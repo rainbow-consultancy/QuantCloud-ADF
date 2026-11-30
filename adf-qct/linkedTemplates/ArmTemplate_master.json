@@ -15,6 +15,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_AZURE_SQL_DATABASE'"
 		},
+		"LS_DATA_LAKE_connectionString": {
+			"type": "secureString",
+			"metadata": "Secure string for 'connectionString' of 'LS_DATA_LAKE'"
+		},
 		"LS_AZURE_SQL_DATABASE_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "qctserver.database.windows.net"
@@ -30,6 +34,14 @@
 		"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
 			"type": "string",
 			"defaultValue": "products-10000.csv"
+		},
+		"TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"TR_EVENT_BASED_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/a8c62c57-2636-40f5-a753-24c196a04e1f/resourceGroups/rg_quant_cloud/providers/Microsoft.Storage/storageAccounts/qctstorageadls"
 		},
 		"containerUri": {
 			"type": "string",
@@ -64,6 +76,9 @@
 					"LS_AZURE_SQL_DATABASE_password": {
 						"value": "[parameters('LS_AZURE_SQL_DATABASE_password')]"
 					},
+					"LS_DATA_LAKE_connectionString": {
+						"value": "[parameters('LS_DATA_LAKE_connectionString')]"
+					},
 					"LS_AZURE_SQL_DATABASE_properties_typeProperties_server": {
 						"value": "[parameters('LS_AZURE_SQL_DATABASE_properties_typeProperties_server')]"
 					},
@@ -72,13 +87,39 @@
 					},
 					"LS_AZURE_SQL_DATABASE_properties_typeProperties_userName": {
 						"value": "[parameters('LS_AZURE_SQL_DATABASE_properties_typeProperties_userName')]"
-					},
-					"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
-						"value": "[parameters('ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME')]"
 					}
 				}
 			},
 			"dependsOn": []
+		},
+		{
+			"name": "adf-qct_ArmTemplate_1",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_1.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
+						"value": "[parameters('ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME')]"
+					},
+					"TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME": {
+						"value": "[parameters('TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME')]"
+					},
+					"TR_EVENT_BASED_properties_typeProperties_scope": {
+						"value": "[parameters('TR_EVENT_BASED_properties_typeProperties_scope')]"
+					}
+				}
+			},
+			"dependsOn": [
+				"[resourceId('Microsoft.Resources/deployments', 'adf-qct_ArmTemplate_0')]"
+			]
 		}
 	]
 }

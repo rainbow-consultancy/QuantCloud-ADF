@@ -15,6 +15,10 @@
 			"type": "secureString",
 			"metadata": "Secure string for 'password' of 'LS_AZURE_SQL_DATABASE'"
 		},
+		"LS_DATA_LAKE_connectionString": {
+			"type": "secureString",
+			"metadata": "Secure string for 'connectionString' of 'LS_DATA_LAKE'"
+		},
 		"LS_AZURE_SQL_DATABASE_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "qctserver.database.windows.net"
@@ -30,6 +34,14 @@
 		"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
 			"type": "string",
 			"defaultValue": "products-10000.csv"
+		},
+		"TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"TR_EVENT_BASED_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/a8c62c57-2636-40f5-a753-24c196a04e1f/resourceGroups/rg_quant_cloud/providers/Microsoft.Storage/storageAccounts/qctstorageadls"
 		}
 	},
 	"variables": {
@@ -658,6 +670,102 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/PL_PARAMETER_PASSING')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "CopyFileViaParameter",
+						"type": "Copy",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "DelimitedTextSource",
+								"storeSettings": {
+									"type": "AzureBlobStorageReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "DelimitedTextReadSettings"
+								}
+							},
+							"sink": {
+								"type": "DelimitedTextSink",
+								"storeSettings": {
+									"type": "AzureBlobStorageWriteSettings"
+								},
+								"formatSettings": {
+									"type": "DelimitedTextWriteSettings",
+									"quoteAllText": true,
+									"fileExtension": ".txt"
+								}
+							},
+							"enableStaging": false,
+							"translator": {
+								"type": "TabularTranslator",
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "DS_REUSABLE_CSV",
+								"type": "DatasetReference",
+								"parameters": {
+									"FolderName": "source",
+									"FileName": {
+										"value": "@pipeline().parameters.P_FILE_NAME",
+										"type": "Expression"
+									}
+								}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "DS_REUSABLE_CSV",
+								"type": "DatasetReference",
+								"parameters": {
+									"FolderName": "Destination",
+									"FileName": {
+										"value": "@pipeline().parameters.P_FILE_NAME",
+										"type": "Expression"
+									}
+								}
+							}
+						]
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"P_FILE_NAME": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "Day5"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_REUSABLE_CSV')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/PL_REUSABLE_DATASETS')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -1218,13 +1326,146 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/PL_PARAMETER_PASSING')]",
+			"name": "[concat(parameters('factoryName'), '/ScheduleTrigger')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "PL_PARAMETER_PASSING",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"P_FILE_NAME": "[parameters('ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME')]"
+						}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-11-26T12:48:00",
+						"timeZone": "India Standard Time",
+						"schedule": {
+							"minutes": [
+								25
+							],
+							"hours": [
+								18
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/PL_PARAMETER_PASSING')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/LS_DATA_LAKE')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"connectionString": "[parameters('LS_DATA_LAKE_connectionString')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_SOURCE_EVENT_CSV')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_DATA_LAKE",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"FileName": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "BLOB_CSV"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().FileName",
+							"type": "Expression"
+						},
+						"folderPath": "source",
+						"container": "adf-container"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_DATA_LAKE')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_TARGET_EVENT_CSV')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_DATA_LAKE",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"FileName": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "BLOB_CSV"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().FileName",
+							"type": "Expression"
+						},
+						"folderPath": "target",
+						"container": "adf-container"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_DATA_LAKE')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/PL_EVENT_BASED_COPY_ACTIVITY')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
 			"properties": {
 				"activities": [
 					{
-						"name": "CopyFileViaParameter",
+						"name": "CopyCsvFile",
 						"type": "Copy",
 						"dependsOn": [],
 						"policy": {
@@ -1270,12 +1511,11 @@
 						},
 						"inputs": [
 							{
-								"referenceName": "DS_REUSABLE_CSV",
+								"referenceName": "DS_SOURCE_EVENT_CSV",
 								"type": "DatasetReference",
 								"parameters": {
-									"FolderName": "source",
 									"FileName": {
-										"value": "@pipeline().parameters.P_FILE_NAME",
+										"value": "@pipeline().parameters.PP_FILE_NAME",
 										"type": "Expression"
 									}
 								}
@@ -1283,12 +1523,11 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "DS_REUSABLE_CSV",
+								"referenceName": "DS_TARGET_EVENT_CSV",
 								"type": "DatasetReference",
 								"parameters": {
-									"FolderName": "Destination",
 									"FileName": {
-										"value": "@pipeline().parameters.P_FILE_NAME",
+										"value": "@pipeline().parameters.PP_FILE_NAME",
 										"type": "Expression"
 									}
 								}
@@ -1300,21 +1539,22 @@
 					"elapsedTimeMetric": {}
 				},
 				"parameters": {
-					"P_FILE_NAME": {
+					"PP_FILE_NAME": {
 						"type": "string"
 					}
 				},
 				"folder": {
-					"name": "Day5"
+					"name": "Day6"
 				},
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/DS_REUSABLE_CSV')]"
+				"[concat(variables('factoryId'), '/datasets/DS_SOURCE_EVENT_CSV')]",
+				"[concat(variables('factoryId'), '/datasets/DS_TARGET_EVENT_CSV')]"
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/ScheduleTrigger')]",
+			"name": "[concat(parameters('factoryName'), '/TR_EVENT_BASED')]",
 			"type": "Microsoft.DataFactory/factories/triggers",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1323,34 +1563,27 @@
 				"pipelines": [
 					{
 						"pipelineReference": {
-							"referenceName": "PL_PARAMETER_PASSING",
+							"referenceName": "PL_EVENT_BASED_COPY_ACTIVITY",
 							"type": "PipelineReference"
 						},
 						"parameters": {
-							"P_FILE_NAME": "[parameters('ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME')]"
+							"PP_FILE_NAME": "[parameters('TR_EVENT_BASED_properties_PL_EVENT_BASED_COPY_ACTIVITY_parameters_PP_FILE_NAME')]"
 						}
 					}
 				],
-				"type": "ScheduleTrigger",
+				"type": "BlobEventsTrigger",
 				"typeProperties": {
-					"recurrence": {
-						"frequency": "Day",
-						"interval": 1,
-						"startTime": "2026-11-26T12:48:00",
-						"timeZone": "India Standard Time",
-						"schedule": {
-							"minutes": [
-								25
-							],
-							"hours": [
-								18
-							]
-						}
-					}
+					"blobPathBeginsWith": "/adf-container/blobs/source/",
+					"blobPathEndsWith": ".csv",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('TR_EVENT_BASED_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/PL_PARAMETER_PASSING')]"
+				"[concat(variables('factoryId'), '/pipelines/PL_EVENT_BASED_COPY_ACTIVITY')]"
 			]
 		}
 	]
