@@ -14,6 +14,9 @@
 		"LS_DATA_LAKE_connectionString": {
 			"value": ""
 		},
+		"LS_ONPREM_SQL_SERVER_password": {
+			"value": ""
+		},
 		"LS_AZURE_SQL_DATABASE_properties_typeProperties_server": {
 			"value": "qctserver.database.windows.net"
 		},
@@ -22,6 +25,15 @@
 		},
 		"LS_AZURE_SQL_DATABASE_properties_typeProperties_userName": {
 			"value": "quant_cloud"
+		},
+		"LS_ONPREM_SQL_SERVER_properties_typeProperties_server": {
+			"value": "SandeepReddy\\SQLEXPRESS"
+		},
+		"LS_ONPREM_SQL_SERVER_properties_typeProperties_database": {
+			"value": "QuantCloudDB"
+		},
+		"LS_ONPREM_SQL_SERVER_properties_typeProperties_userName": {
+			"value": "quant_user"
 		},
 		"ScheduleTrigger_properties_PL_PARAMETER_PASSING_parameters_P_FILE_NAME": {
 			"value": "products-10000.csv"
