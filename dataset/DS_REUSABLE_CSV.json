@@ -2,7 +2,7 @@
 	"name": "DS_REUSABLE_CSV",
 	"properties": {
 		"linkedServiceName": {
-			"referenceName": "LS_AZURE_BLOB_STORAGE",
+			"referenceName": "LS_DATA_LAKE",
 			"type": "LinkedServiceReference"
 		},
 		"parameters": {
