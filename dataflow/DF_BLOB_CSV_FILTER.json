@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "DS_DATA_FLOW_CSV",
+						"referenceName": "DS_DATA_FLOW_CSV_SOURCE",
 						"type": "DatasetReference"
 					},
 					"name": "source"

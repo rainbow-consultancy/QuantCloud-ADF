@@ -1,5 +1,5 @@
 {
-	"name": "DS_DATA_FLOW_CSV",
+	"name": "DS_DATA_FLOW_CSV_SOURCE",
 	"properties": {
 		"linkedServiceName": {
 			"referenceName": "LS_DATA_LAKE",
