@@ -1,0 +1,51 @@
+{
+	"name": "DF_BLOB_CSV_FILTER",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "DS_DATA_FLOW_CSV",
+						"type": "DatasetReference"
+					},
+					"name": "source"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "DS_DATA_FLOW_CSV_TARGET",
+						"type": "DatasetReference"
+					},
+					"name": "sinkdata"
+				}
+			],
+			"transformations": [
+				{
+					"name": "filterdata"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          NZHSC_Level_2_Code_HS4 as short,",
+				"          NZHSC_Level_1_Code_HS2 as short,",
+				"          NZHSC_Level_2 as string,",
+				"          NZHSC_Level_1 as string,",
+				"          Status_HS4 as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source",
+				"source filter(NZHSC_Level_1 == 'Cereals') ~> filterdata",
+				"filterdata sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['CerealsDataset'],",
+				"     truncate: true,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sinkdata"
+			]
+		}
+	}
+}

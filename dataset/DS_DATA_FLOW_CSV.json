@@ -13,7 +13,7 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobStorageLocation",
-				"fileName": "movies.csv",
+				"fileName": "goods_classification.csv",
 				"folderPath": "Source",
 				"container": "adf-container"
 			},
