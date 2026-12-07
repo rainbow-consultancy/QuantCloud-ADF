@@ -13,7 +13,7 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobStorageLocation",
-				"fileName": "CerealsDataset",
+				"fileName": "CerealsDataset2",
 				"folderPath": "target",
 				"container": "adf-container"
 			},
