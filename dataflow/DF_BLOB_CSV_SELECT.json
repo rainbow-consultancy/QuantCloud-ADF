@@ -53,8 +53,10 @@
 				"     partitionBy('hash', 1)) ~> sortdata",
 				"sortdata sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
+				"     truncate: true,",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> sinktotarget"
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('roundRobin', 2)) ~> sinktotarget"
 			]
 		}
 	}
