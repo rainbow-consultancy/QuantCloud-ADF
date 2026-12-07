@@ -56,7 +56,7 @@
 				"     truncate: true,",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     partitionBy('roundRobin', 2)) ~> sinktotarget"
+				"     partitionBy('roundRobin', 4)) ~> sinktotarget"
 			]
 		}
 	}
