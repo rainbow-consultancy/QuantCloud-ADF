@@ -423,6 +423,58 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/PL_DF_SELECT')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Data flow",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "DF_BLOB_CSV_SELECT",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"source": {},
+									"sinktotarget": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "None",
+							"cacheSinks": {
+								"firstRowOnly": true
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "Day9 (DataFlow)]"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/DF_BLOB_CSV_SELECT')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/PL_DM_FROM_SQL_TO_BLOB_CSV')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -1567,8 +1619,7 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "CerealsDataset",
-						"folderPath": "target",
+						"folderPath": "target/CerealsDataset2",
 						"container": "adf-container"
 					},
 					"columnDelimiter": ",",
@@ -2019,6 +2070,75 @@
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true,",
 						"     partitionBy('hash', 1)) ~> sinkdata"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_DATA_FLOW_CSV_SOURCE')]",
+				"[concat(variables('factoryId'), '/datasets/DS_DATA_FLOW_CSV_TARGET')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DF_BLOB_CSV_SELECT')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "DS_DATA_FLOW_CSV_SOURCE",
+								"type": "DatasetReference"
+							},
+							"name": "source"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "DS_DATA_FLOW_CSV_TARGET",
+								"type": "DatasetReference"
+							},
+							"name": "sinktotarget"
+						}
+					],
+					"transformations": [
+						{
+							"name": "selectcols"
+						},
+						{
+							"name": "sortdata"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          NZHSC_Level_2_Code_HS4 as short,",
+						"          NZHSC_Level_1_Code_HS2 as short,",
+						"          NZHSC_Level_2 as string,",
+						"          NZHSC_Level_1 as string,",
+						"          Status_HS4 as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     partitionBy('hash', 1)) ~> source",
+						"source select(mapColumn(",
+						"          NZHSC_Level_1,",
+						"          NZHSC_Level_2,",
+						"          Status_HS4",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> selectcols",
+						"selectcols sort(asc(NZHSC_Level_1, true),",
+						"     caseInsensitive: true,",
+						"     partitionBy('hash', 1)) ~> sortdata",
+						"sortdata sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     truncate: true,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('roundRobin', 4)) ~> sinktotarget"
 					]
 				}
 			},

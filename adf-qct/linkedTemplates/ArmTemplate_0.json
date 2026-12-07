@@ -293,8 +293,7 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "CerealsDataset",
-						"folderPath": "target",
+						"folderPath": "target/CerealsDataset2",
 						"container": "adf-container"
 					},
 					"columnDelimiter": ",",
