@@ -1,0 +1,19 @@
+{
+	"name": "DS_EMP_DEP_JSON",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_DATA_LAKE",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"folderPath": "target",
+				"container": "adf-container"
+			}
+		},
+		"schema": {}
+	}
+}
